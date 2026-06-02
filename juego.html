@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad Interactiva - Nomenclatura</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: rgba(30, 41, 59, 0.4);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.4);
+            --accent: #facc15;
+            --accent-glow: rgba(250, 204, 21, 0.3);
+            --error: #f87171;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1 { 
+            color: #ffffff; 
+            margin-bottom: 5px; 
+            font-size: 2.4rem; 
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+        
+        .sub { 
+            color: #94a3b8; 
+            margin-bottom: 35px; 
+            font-size: 1.15rem; 
+            font-weight: 400;
+        }
+        
+        .game-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1050px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .box {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 35px;
+            border-radius: 24px;
+            width: 45%;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 420px;
+            box-sizing: border-box;
+        }
+        
+        /* El Ahorcado */
+        .title-section h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.5rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        #lives { 
+            color: var(--error); 
+            font-weight: 700; 
+            font-size: 1.1rem;
+            background: rgba(248, 113, 113, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        #clue-box { 
+            margin: 20px 0; 
+            padding: 15px; 
+            background: rgba(15, 23, 42, 0.6); 
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 12px;
+            font-style: italic;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #word-display {
+            font-size: 2.4rem;
+            letter-spacing: 12px;
+            margin: 15px 0;
+            color: var(--accent);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 700;
+            text-shadow: 0 0 15px var(--accent-glow);
+            text-transform: uppercase;
+        }
+        
+        /* CORRECCIÓN: Estilo dinámico para las letras descartadas */
+        #used-letters { 
+            margin-top: 10px; 
+            color: #64748b; 
+            font-size: 0.95rem; 
+            font-weight: 500;
+            min-height: 22px;
+            transition: all 0.3s ease;
+        }
+
+        #used-letters span {
+            color: var(--error);
+            font-weight: bold;
+            background: rgba(248, 113, 113, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+            letter-spacing: 2px;
+        }
+        
+        /* La Ruleta */
+        .wheel-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        #canvas {
+            border: 6px solid rgba(56, 189, 248, 0.3);
+            border-radius: 50%;
+            background: #111827;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            transition: transform 3s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+
+        .pointer {
+            font-size: 2.2rem;
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            color: var(--accent);
+            filter: drop-shadow(0 2px 8px var(--accent-glow));
+        }
+        
+        /* Botones estilizados */
+        button {
+            background: var(--primary);
+            color: #040811;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px var(--primary-glow);
+            width: 100%;
+            max-width: 220px;
+        }
+
+        button:hover { 
+            background: #7dd3fc; 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.6);
+        }
+        
+        button:disabled {
+            background: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Ventana emergente integrada */
+        .custom-alert {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0f172a;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            padding: 25px;
+            border-radius: 20px;
+            z-index: 100;
+            width: 85%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -45%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .custom-alert h3 { color: var(--accent); margin: 0 0 12px 0; font-size: 1.3rem; }
+        .custom-alert p { margin: 0 0 20px 0; font-size: 1.05rem; line-height: 1.5; color: #cbd5e1; }
+        .custom-alert button { background: var(--accent); color: #0f172a; box-shadow: 0 4px 12px var(--accent-glow); }
+        .custom-alert button:hover { background: #fef08a; box-shadow: 0 6px 18px rgba(250, 204, 21, 0.5); }
+    </style>
+</head>
+<body>
+
+    <h1>🎯 Ahorcado </h1>
+    <div class="sub">Demuestra lo que has aprendido en la exposición</div>
+
+    <div class="game-container">
+        <!-- El Ahorcado -->
+        <div class="box">
+            <div class="title-section">
+                <h2>📝 El Ahorcado</h2>
+                <div id="lives">Intentos disponibles: 6</div>
+            </div>
+            
+            <div id="clue-box"><b>Pista:</b> Cargando...</div>
+            <div id="word-display">_ _ _ _ _</div>
+            
+            <div>
+                <p style="color: #64748b; font-size: 0.85rem; margin: 0 0 8px 0;">Presiona letras en tu teclado para jugar</p>
+                <!-- CORRECCIÓN: Aquí se renderizan los cambios dinámicos desde JS -->
+                <div id="used-letters"></div>
+            </div>
+            
+            <button onclick="initAhorcado()">Siguiente palabra</button>
+        </div>
+
+        <!-- La Ruleta -->
+        <div class="box">
+            <div class="title-section">
+                <h2>🎡 Ruleta de Conceptos</h2>
+            </div>
+            
+            <div class="wheel-content">
+                <div class="pointer">▼</div>
+                <canvas id="canvas" width="250" height="250"></canvas>
+            </div>
+
+            <button id="spin-btn" onclick="spinWheel()">¡Girar Ruleta!</button>
+
+            <div id="pop-alert" class="custom-alert">
+                <h3>📢 ¡Concepto Seleccionado!</h3>
+                <p id="alert-text">La ruleta se detuvo.</p>
+                <button onclick="closeAlert()">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de datos integrado con la lógica de tu presentación
+        const bancoAhorcado = [
+            { palabra: "JSON", pista: "Formato ligero de intercambio de datos que prefiere usar camelCase de forma nativa." },
+            { palabra: "REST", pista: "Estilo de arquitectura para diseñar APIs web que manejan formatos como JSON." },
+            { palabra: "URL", pista: "La dirección web donde se consumen los recursos y comúnmente usa el formato kebab-case." },
+            { palabra: "MAPEO", pista: "Acción de transformar o traducir nombres de campos (ej. de snake_case en BD a camelCase en código)." },
+            { palabra: "CONVENCION", pista: "Acuerdo o regla estándar entre desarrolladores para escribir nombres de variables de forma uniforme." },
+            { palabra: "SQL", pista: "Lenguaje de consulta utilizado en las bases de datos relacionales tradicionales." },
+            { palabra: "MUTACION", pista: "Operación en GraphQL que se utiliza para modificar datos en el servidor." },
+            { palabra: "CONSULTA", pista: "Petición o 'query' que se envía para solicitar información específica de un origen de datos." }
+        ];
+        
+        let palabraSecreta = "";
+        let pistaActual = "";
+        let letrasAdivinadas = [];
+        let vidas = 6;
+        let letrasIntentadas = [];
+
+        function initAhorcado() {
+            const itemAleatorio = bancoAhorcado[Math.floor(Math.random() * bancoAhorcado.length)];
+            palabraSecreta = itemAleatorio.palabra;
+            pistaActual = itemAleatorio.pista;
+            
+            letrasAdivinadas = Array(palabraSecreta.length).fill("_");
+            vidas = 6;
+            letrasIntentadas = [];
+            updateDisplay();
+        }
+
+        // CORRECCIÓN: Lógica limpia para ocultar o mostrar las letras descartadas de manera inteligente
+        function updateDisplay() {
+            document.getElementById("word-display").textContent = letrasAdivinadas.join(" ");
+            document.getElementById("lives").textContent = `Intentos disponibles: ${vidas}`;
+            document.getElementById("clue-box").innerHTML = `<b>Pista:</b> ${pistaActual}`;
+            
+            const usedLettersContainer = document.getElementById("used-letters");
+            if (letrasIntentadas.length === 0) {
+                // Si no hay intentos, el contenedor se limpia por completo de la pantalla
+                usedLettersContainer.innerHTML = "";
+            } else {
+                // Si ya fallaron, se renderizan de forma estética
+                usedLettersContainer.innerHTML = `Letras intentadas: <span>${letrasIntentadas.join(", ")}</span>`;
+            }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            let letra = e.key.toUpperCase();
+            if (letra.length === 1 && letra >= "A" && letra <= "Z" && vidas > 0) {
+                if (letrasIntentadas.includes(letra) || letrasAdivinadas.includes(letra)) return;
+
+                if (palabraSecreta.includes(letra)) {
+                    for (let i = 0; i < palabraSecreta.length; i++) {
+                        if (palabraSecreta[i] === letra) letrasAdivinadas[i] = letra;
+                    }
+                } else {
+                    letrasIntentadas.push(letra);
+                    vidas--;
+                }
+
+                updateDisplay();
+                checkGameStatus();
+            }
+        });
+
+        function checkGameStatus() {
+            if (!letrasAdivinadas.includes("_")) {
+                document.getElementById("word-display").innerHTML = "🎉 ¡COMPLETADO! 🎉";
+            } else if (vidas <= 0) {
+                document.getElementById("word-display").textContent = `❌ ERA: ${palabraSecreta}`;
+            }
+        }
+
+        // --- SISTEMA DE LA RULETA (GIRO RÁPIDO Y VISUAL DE 3 SEG) ---
+        const conceptosRuleta = ["CAMELCASE", "SNAKECASE", "KEBABCASE", "ORM", "GRAPHQL"];
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const colores = ["#38bdf8", "#facc15", "#f87171", "#4ade80", "#a78bfa"];
+        let currentRotation = 0;
+
+        function drawWheel() {
+            const numOpciones = conceptosRuleta.length;
+            const arcSize = (2 * Math.PI) / numOpciones;
+
+            for (let i = 0; i < numOpciones; i++) {
+                ctx.beginPath();
+                ctx.fillStyle = colores[i % colores.length];
+                ctx.moveTo(125, 125);
+                ctx.arc(125, 125, 120, i * arcSize, (i + 1) * arcSize);
+                ctx.fill();
+                ctx.strokeStyle = "#1e293b";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.fillStyle = "#090d16";
+                ctx.font = "bold 12px sans-serif";
+                ctx.translate(125, 125);
+                ctx.rotate(i * arcSize + arcSize / 2);
+                ctx.textAlign = "right";
+                ctx.fillText(conceptosRuleta[i], 110, 4);
+                ctx.restore();
+            }
+        }
+
+        function spinWheel() {
+            document.getElementById("spin-btn").disabled = true;
+
+            // Giro rápido e intenso de 3 segundos configurado de forma visual pura
+            const extraDeg = Math.floor(Math.random() * 2000) + 1800;
+            currentRotation += extraDeg;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+            
+            setTimeout(() => {
+                const gradosNormalizados = (360 - (currentRotation % 360)) % 360;
+                const indiceGanador = Math.floor((gradosNormalizados / 360) * conceptosRuleta.length);
+                const conceptoSeleccionado = conceptosRuleta[indiceGanador];
+
+                const mensaje = `Salió el concepto de: <b style="color:var(--accent); font-size:1.2rem;">${conceptoSeleccionado}</b>.<br><br>Selecciona a un compañero de la clase para definir o ejemplificar el término elegido.`;
+                document.getElementById("alert-text").innerHTML = mensaje;
+                document.getElementById("pop-alert").style.display = "block";
+            }, 3000);
+        }
+
+        function closeAlert() {
+            document.getElementById("pop-alert").style.display = "none";
+            document.getElementById("spin-btn").disabled = false;
+        }
+
+        initAhorcado();
+        drawWheel();
+    </script>
+</body>
+</html>

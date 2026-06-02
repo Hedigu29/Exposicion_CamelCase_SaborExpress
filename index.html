@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camel Case en APIs REST y Bases de Datos</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="juego.html">
+</head>
+
+<body>
+
+    <div class="presentation">
+
+        <!-- Diapositiva 1 -->
+
+        <section class="slide active">
+            <div class="content center">
+                <h1>Camel Case en APIs REST y Bases de Datos</h1>
+
+                <h3>Convenciones de nombres y mapeo ORM</h3>
+
+                <img src="img/api-rest.png" alt="API REST">
+
+                <p>
+                    APIs REST • JSON • Bases de Datos • ORM • GraphQL
+                </p>
+            </div>
+        </section>
+
+        <!-- Diapositiva 2 -->
+
+        <section class="slide">
+            <div class="content">
+                <h2>¿Qué es camelCase y snake_case?</h2>
+
+                <div class="grid">
+
+                    <div>
+                        <h3>camelCase</h3>
+
+                        <pre><code>
+userName
+firstName
+lastLoginDate
+                        </code></pre>
+
+                        <p>
+                            Utilizado principalmente en JavaScript,
+                            TypeScript y GraphQL.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3>snake_case</h3>
+
+                        <pre><code>
+user_name
+first_name
+last_login_date
+                        </code></pre>
+
+                        <p>
+                            Convención tradicional en bases de datos
+                            relacionales.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Diapositiva 3 -->
+
+        <section class="slide">
+            <div class="content">
+
+                <h2>Campos JSON: camelCase vs snake_case</h2>
+
+                <p>
+                    JSON puede usar ambas convenciones, aunque muchas APIs
+                    modernas prefieren camelCase por su integración con JavaScript.
+                </p>
+
+                <pre><code>
+// camelCase
+
+{
+  "userName": "Nombre",
+  "emailAddress": "correo@mail.com"
+}
+
+// snake_case
+
+{
+  "user_name": "Nombre",
+  "email_address": "correo@mail.com"
+}
+                </code></pre>
+
+                <h3>¿Por qué Google y Twitter usan snake_case?</h3>
+
+                <ul>
+                    <li>Mayor legibilidad.</li>
+                    <li>Compatibilidad entre lenguajes.</li>
+                    <li>Convención histórica en APIs públicas.</li>
+                    <li>Facilita integración con bases de datos.</li>
+                </ul>
+
+            </div>
+        </section>
+
+        <!-- Diapositiva 4 -->
+
+        <section class="slide">
+            <div class="content">
+
+                <h2>Nomenclatura en Endpoints REST</h2>
+
+                <img src="img/database.png" alt="REST">
+
+                <p>
+                    La recomendación REST es utilizar <b>kebab-case</b>
+                    para las URLs.
+                </p>
+
+                <pre><code>
+Correcto:
+
+/users
+/user-profiles
+/order-items
+
+Evitar:
+
+/UserProfiles
+/user_profiles
+/getAllUsers
+                </code></pre>
+
+                <h3>Respuesta pregunta 3</h3>
+
+                <p>
+                    El estándar REST recomienda nombres de recursos en plural
+                    y utilizando kebab-case.
+                </p>
+
+            </div>
+        </section>
+
+        <!-- Diapositiva 5 -->
+
+        <section class="slide">
+            <div class="content">
+
+                <h2>Columnas de Base de Datos</h2>
+
+                <p>
+                    En bases de datos relacionales se utiliza normalmente
+                    snake_case.
+                </p>
+
+                <pre><code>
+CREATE TABLE users (
+
+    user_id INT,
+    primer_nombre VARCHAR(100),
+    primer_apellido VARCHAR(100),
+    fecha_creacion DATETIME
+
+);
+                </code></pre>
+
+                <h3>Ventajas</h3>
+
+                <ul>
+                    <li>Mayor legibilidad.</li>
+                    <li>Compatible con SQL.</li>
+                    <li>Convención ampliamente adoptada.</li>
+                </ul>
+
+            </div>
+        </section>
+
+        <!-- Diapositiva 6 -->
+
+        <section class="slide">
+            <div class="content">
+
+                <h2>Conflicto: Base de Datos vs Código</h2>
+
+                <p>
+                    La base de datos suele usar snake_case mientras el código
+                    usa camelCase.
+                </p>
+
+                <pre><code>
+// Base de datos
+
+primer_nombre
+
+// Código JavaScript
+
+primerNombre
+                </code></pre>
+
+                <h3>Problema</h3>
+
+                <p>
+                    Los nombres no coinciden directamente.
+                </p>
+
+                <h3>Solución</h3>
+
+                <p>
+                    Utilizar un ORM para realizar el mapeo automático.
+                </p>
+
+            </div>
+        </section>
+
+        <!-- Diapositiva 7 -->
+
+        <section class="slide">
+            <div class="content">
+
+                <h2>Conversión Automática con ORM</h2>
+
+                <h3>Respuesta pregunta 2</h3>
+
+                <pre><code>
+// Sequelize
+
+primerNombre: {
+    type: DataTypes.STRING,
+    field: "primer_nombre"
+}
+                </code></pre>
+
+                <p>
+                    El ORM traduce automáticamente:
+                </p>
+
+                <pre><code>
+primerNombre
+↓
+primer_nombre
+                </code></pre>
+
+                <p>
+                    El desarrollador trabaja en camelCase mientras la base de
+                    datos conserva snake_case.
+                </p>
+
+            </div>
+        </section>
+
+        <!-- Diapositiva 8 -->
+
+        <section class="slide">
+            <div class="content">
+
+                <h2>¿Cómo funcionan los ORMs?</h2>
+
+                <img src="img/graphql.png" alt="ORM">
+
+                <h3>Respuesta pregunta 4</h3>
+
+                <ul>
+                    <li>Mapean tablas a objetos.</li>
+                    <li>Mapean columnas a propiedades.</li>
+                    <li>Generan consultas SQL automáticamente.</li>
+                    <li>Reducen código repetitivo.</li>
+                </ul>
+
+                <pre><code>
+// Hibernate / Sequelize
+
+usuario.primerNombre
+
+↓
+
+SELECT primer_nombre
+FROM users;
+                </code></pre>
+
+            </div>
+        </section>
+
+        <!-- Diapositiva 9 -->
+
+        <section class="slide">
+            <div class="content">
+
+                <h2>GraphQL y camelCase</h2>
+
+                <p>
+                    GraphQL utiliza principalmente camelCase para consultas
+                    y propiedades.
+                </p>
+
+                <pre><code>
+query {
+
+  user {
+      primerNombre
+      PrimerApellido
+      direccionEmail
+  }
+
+}
+                </code></pre>
+
+                <h3>Conclusiones</h3>
+
+                <ul>
+                    <li>JSON moderno → camelCase.</li>
+                    <li>Base de datos → snake_case.</li>
+                    <li>URLs REST → kebab-case.</li>
+                    <li>ORM → conecta ambos mundos.</li>
+                    <li>GraphQL → camelCase.</li>
+                </ul>
+
+            </div>
+        </section>
+
+        <!-- Diapositiva 10 -->
+
+        <section class="slide">
+            <div class="content center">
+
+ 
+                <a href="juego.html" >
+                    <button class="btn"> JUGAR</button>
+                </a>
+
+                <h1>¡Gracias!</h1>
+
+                <p>
+                Gracias por su atención.
+                </p>
+
+            </div>
+        </section>
+
+    </div>
+
+    <div class="counter">
+        <span id="current">1</span> / 10
+    </div>
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
